@@ -61,9 +61,10 @@ Skills maintained elsewhere, pulled into [`vendor/`](./vendor/) rather than auth
 |--------|------|-------------------|-------------|
 | [mattpocock/skills](https://github.com/mattpocock/skills) | [`vendor/mattpocock-skills/`](./vendor/mattpocock-skills/) | git subtree | `git subtree pull --prefix vendor/mattpocock-skills https://github.com/mattpocock/skills.git main --squash` |
 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | [`vendor/vercel-agent-skills/`](./vendor/vercel-agent-skills/) | git subtree | `git subtree pull --prefix vendor/vercel-agent-skills https://github.com/vercel-labs/agent-skills.git main --squash` |
+| [tanishqkancharla/flow-preview](https://github.com/tanishqkancharla/flow-preview) | [`vendor/flow-preview/`](./vendor/flow-preview/) | git subtree | `git subtree pull --prefix vendor/flow-preview https://github.com/tanishqkancharla/flow-preview.git main --squash` |
 | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | [`vendor/last30days-skill/`](./vendor/last30days-skill/) | git submodule | `git submodule update --remote vendor/last30days-skill` |
 
-Each vendored repo keeps its skills in `skills/` (Matt's are further grouped as `skills/<category>/<name>/`). Link only the ones you want.
+Each vendored repo keeps its skills in `skills/` (Matt's are further grouped as `skills/<category>/<name>/`). Link only the ones you want. `flow-preview` is the exception: the repo root is the skill, so link the whole directory.
 
 ## Templates
 
