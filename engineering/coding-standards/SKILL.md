@@ -8,7 +8,7 @@ description: >
   write, change, refactor or implement code, or write code comments or docs, in any
   language. Also use it when reviewing code against these standards.
 metadata:
-  last-used: "YYYY-MM-DD"
+  last-used: "2026-10-28"
 ---
 
 ## Coding Standards
@@ -41,6 +41,7 @@ The repo's own standards win. If the repo documents a rule (`CODING_STANDARDS.md
 - Do not add an abstraction, helper, generic, option, flag or extension point until there is a second real use for it. One use is not a pattern.
 - Do not add a seam (an interface, an injected dependency, an adapter) unless something actually varies across it, such as a real second implementation or a test fake.
 - Do not handle cases that cannot happen. Handle the failures that can.
+- In tests, inline setup and assertion helpers into each test, even when several tests repeat them. A test should read top to bottom without jumping to a helper. Shared builders and mocks the repo already provides are fine.
 
 #### Keep the change small
 

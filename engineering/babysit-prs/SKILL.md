@@ -5,7 +5,7 @@ argument-hint: '[--owner <org>] [--limit <n>] [--stale <days>] [--github-only|--
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Skill
 model: sonnet
 metadata:
-    last-used: "2026-10-15"
+    last-used: "2026-10-27"
 ---
 
 ## Babysit PRs
@@ -168,6 +168,14 @@ a branch locks me out of the very branch I am working on. Detached HEAD claims n
 This replaces the old "never create a second worktree for a branch" rule, which existed only because
 the old form claimed branches. Detached worktrees don't collide, so no `worktree list` check is needed.
 
+Git hooks that a package manager installs into gitignored directories are missing from a fresh
+worktree, so the push fails in the hook. `retail-frontend`'s husky pre-push sources `.husky/_/husky.sh`;
+link the clone's copy in, and remove the link before retiring the worktree:
+
+```bash
+[ -d <clone>/.husky/_ ] && ln -s <clone>/.husky/_ <worktree>/.husky/_
+```
+
 Record the remote SHA you fetched. It is the lease value for any force-push in Step 5.
 
 **Retire the worktree when the sweep is done with the PR** — successful push, flagged conflict, or
@@ -200,18 +208,34 @@ Then run the tasks **in this order**, because each one moves the head SHA and wo
     rebase acts on HEAD. Naming the branch would ask git to check it out — reintroducing the claim
     that `--detach` exists to avoid.
 
--   _Not stacked, behind base_ → `git merge origin/<base>`. Merge rather than rebase here: nothing needs rewriting, so don't take the force-push risk for free.
+-   _Not stacked, behind base_ → `git rebase origin/<base>`. I want a linear history on top of the
+    current base, not merge commits, so every branch that is behind gets rebased and force-pushed.
 
-Then decide whether to push, by what the operation actually decided:
+**Resolving conflicts.** When a rebase stops on a conflict, resolve it rather than aborting:
 
-| Outcome                                     | Gate                                                                                                                                                                   |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clean rebase or clean merge, zero conflicts | Nothing was decided by a machine. Run the repo's test command if one is runnable, then push. If no runnable test command exists, push anyway — CI is the real verdict. |
-| Conflicts resolved                          | A machine made choices. Tests are **mandatory**. Push only if they pass; otherwise `git rebase --abort` / `git merge --abort` and flag `conflicts — needs you`.        |
+-   Keep what the branch set out to do, applied on top of what the base now has. Read the commit
+    message of the commit being replayed and the base commit that touched the same lines
+    (`git log origin/<branch>..origin/<base> -- <file>`) before choosing.
+-   Remove imports and helpers the resolution leaves unused, so lint does not fail on the push.
+-   `GIT_EDITOR=true git rebase --continue` to keep the replayed commit's own message.
+-   If both sides changed the same behaviour in opposite ways — two fixes for the same flaky test,
+    say — the resolution necessarily drops one of them. Do it, but say in the summary which side's
+    behaviour or test coverage was dropped.
 
-Not every repo has a runnable test command in a worktree — `~/src/sharesies/retail-backend` needs a live database and its `.venv` lives in the main checkout, so its suite cannot run here. That is exactly why the gate is scoped to conflict resolution rather than applied to every push.
+Then decide whether to push, by what the rebase actually decided:
 
-Push a merge normally. Push a rebase with a lease pinned to the SHA fetched in Step 4. A detached
+| Outcome                      | Gate                                                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clean rebase, zero conflicts | Nothing was decided by a machine. Run the repo's test command if one is runnable, then push. If no runnable test command exists, push anyway — CI is the real verdict. |
+| Conflicts resolved           | A machine made choices. Tests, lint and typecheck covering the resolved files are **mandatory**. Push only if they pass; otherwise `git rebase --abort` and flag `conflicts — needs you`. |
+
+A fresh worktree has no dependencies installed, so install them before running tests
+(`bun install --frozen-lockfile` in `src/registry-frontend`, `yarn install --frozen-lockfile` in
+`retail-frontend`). Scope the run to the resolved files' area rather than the whole suite.
+
+Not every repo has a runnable test command in a worktree — `~/src/sharesies/retail-backend` needs a live database and its `.venv` lives in the main checkout, so its suite cannot run here. That is exactly why the gate is scoped to conflict resolution rather than applied to every push: a conflicted rebase in retail-backend is always aborted and flagged.
+
+Push with a lease pinned to the SHA fetched in Step 4. A detached
 worktree has no branch to push, so name the destination ref explicitly with `HEAD:<branch>`:
 
 ```bash
@@ -283,7 +307,7 @@ End with a summary table:
 
 | PR                         | Status                    | Action taken                                                                                |
 | -------------------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
-| [retail-backend!29911](…)  | CI red, behind main       | Merged main in, pushed `def456`; `test_schema_compat` fails deterministically — not retried |
+| [retail-backend!29911](…)  | CI red, behind main       | Rebased onto main, force-with-lease pushed `def456`; `test_schema_compat` fails deterministically — not retried |
 | [retail-backend!29912](…)  | stack child, parent moved | Rebased onto parent, force-with-lease pushed `aa12cd`                                       |
 | [retail-backend!29913](…)  | 2 bot threads             | 1 fixed, 1 dismissed and resolved                                                           |
 | [registry!257](…)          | conflicts                 | Conflicts need you — tests failed after resolve, rebase aborted                             |
@@ -295,8 +319,8 @@ If every PR was quiet, the summary is the single line: `All <n> open PRs quiet; 
 
 ### Never
 
--   Force-push with anything but `--force-with-lease` pinned to the SHA fetched this sweep, and only to restack a stack child.
--   Rebase a PR that is not a stack child. Merge its base in instead.
+-   Force-push with anything but `--force-with-lease` pinned to the SHA fetched this sweep.
+-   Merge the base into a branch. Rebase it instead.
 -   Rebase a stack child whose parent has merged without a recorded `stack_parent_head`.
 -   Merge, close, approve, request changes on, or mark ready-for-review any PR.
 -   Push to a base or default branch.

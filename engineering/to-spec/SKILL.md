@@ -3,7 +3,7 @@ name: to-spec
 description: Turn the current conversation into a technical specification saved to ~/Desktop/agent-plans — testable requirements, the design, and the proof for each requirement. No interview, just synthesis.
 disable-model-invocation: true
 metadata:
-  last-used: "YYYY-MM-DD"
+  last-used: "2026-10-26"
 ---
 
 ## To Spec

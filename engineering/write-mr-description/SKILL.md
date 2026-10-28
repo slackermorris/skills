@@ -2,7 +2,7 @@
 name: write-mr-description
 description: Write a merge request or pull request description that leads with what the change unlocks and gives the reviewer real evidence it works, then guide the reviewer through the crucial or critical changes with inline comments on the diff that give the reasons. Use when the user wants an MR or PR description written or rewritten, or is about to open an MR or PR.
 metadata:
-  last-used: "2026-10-16"
+  last-used: "2026-10-28"
 ---
 
 ## Write MR Description
