@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --card: #f6f8fa;
+    --red: #cf222e; --amber: #9a6700; --green: #1a7f37; --blue: #0969da;
+    --pele-bg: var(--bg); --pele-fg: var(--fg); --pele-muted: var(--muted); --pele-line: #57606a;
+    --pele-surface: #f6f8fa; --pele-surface-alt: #eef1f4; --pele-border: #8c959f; --pele-accent: var(--blue);
+    --pele-critical: var(--red);
+    --pele-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #161b22;
+      --red: #ff7b72; --amber: #d29922; --green: #3fb950; --blue: #58a6ff;
+      --pele-line: #8b949e; --pele-surface: #161b22; --pele-surface-alt: #1c2128; --pele-border: #6e7681;
+    }
+  }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--pele-font); margin: 0; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card); padding: 1px 4px; border-radius: 4px; }
+  .verdict { border-left: 4px solid var(--amber); background: var(--card); padding: 12px 16px; border-radius: 4px; }
+  .finding { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  .finding p { margin: 6px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; margin-right: 6px; color: var(--bg); }
+  .must { background: var(--red); } .should { background: var(--amber); } .nit { background: var(--muted); } .ok { background: var(--green); }
+  .src { color: var(--muted); font-size: 13px; }
+  figure.diagram { margin: 16px 0; overflow-x: auto; }
+  figure.diagram svg { max-width: 100%; height: auto; }
+  figcaption, .caption { color: var(--muted); font-size: 13px; }
+  ul { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Code review</h1>
+<p class="sub">What was reviewed (commit or branch), which reviewers ran, and where the spec came from.</p>
+
+<div class="verdict">
+<strong>Verdict: one line.</strong> The priority issues to address first.
+</div>
+
+<h2>Test Coverage</h2>
+<div class="finding">
+<p><span class="tag must">Must</span><strong>Finding title</strong></p>
+<p>What is wrong, why it matters, and the fix.</p>
+<p class="src">path/to/file.py:42</p>
+</div>
+
+<pre class="mermaid" data-title="example">
+flowchart LR
+  A[Current step] --> B{Proposed check}
+  classDef new stroke:#cf222e,stroke-width:2px
+  class B new
+</pre>
+<p class="caption">One line on what the diagram shows. Red outlines are proposed.</p>
+
+<!-- Then: Error Handling, Coding Standards, Colleague Review, Spec, TypeScript Standards.
+     Tags: must, should, nit, ok. -->
+
+</main>
+</body>
+</html>

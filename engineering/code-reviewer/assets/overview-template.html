@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change Overview</title>
+<style>
+  :root {
+    --bg: #fffcf0; --fg: #100f0f; --muted: #6f6e69; --border: #cecdc3;
+    --surface: #f2f0e5; --surface-alt: #e6e4d9; --accent: #205ea6; --critical: #af3029; --ok: #66800b;
+    --pele-bg: var(--bg); --pele-fg: var(--fg); --pele-muted: var(--muted); --pele-line: var(--fg);
+    --pele-surface: var(--surface); --pele-surface-alt: var(--surface-alt); --pele-border: var(--border);
+    --pele-accent: var(--accent); --pele-critical: var(--critical);
+    --pele-font: -apple-system, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #100f0f; --fg: #e6e4d9; --muted: #878580; --border: #403e3c;
+      --surface: #1c1b1a; --surface-alt: #282726; --accent: #4385be; --critical: #d14d41; --ok: #879a39;
+    }
+  }
+  body { margin: 0; padding: 40px 16px 80px; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--pele-font); }
+  main { max-width: 860px; margin: 0 auto; }
+  .eyebrow { font: 600 12px/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-size: 22px; margin: 56px 0 8px; padding-top: 20px; border-top: 1px solid var(--border); text-wrap: balance; }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  .lede { font-size: 18px; color: var(--muted); margin: 0 0 24px; max-width: 68ch; }
+  p, li { max-width: 72ch; }
+  code { font: 13.5px ui-monospace, monospace; background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+  figure.diagram { margin: 24px 0 8px; border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; }
+  figure.diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .caption { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card { background: var(--surface); border-radius: 8px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .callout { border-left: 3px solid var(--accent); background: var(--surface); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 20px 0; }
+  .callout.change { border-color: var(--critical); }
+  .callout p { margin: 4px 0; }
+  .tag { display: inline-block; font: 600 11px/1 ui-monospace, monospace; padding: 3px 6px; border-radius: 4px; background: var(--surface-alt); color: var(--muted); vertical-align: 2px; }
+  .tag.change { background: var(--critical); color: var(--bg); }
+  .tag.new { background: var(--ok); color: var(--bg); }
+  .files { columns: 2; font: 13px/1.7 ui-monospace, monospace; color: var(--muted); padding-left: 18px; }
+  @media (max-width: 600px) { h1 { font-size: 26px; } .files { columns: 1; } }
+
+  /* Overview | Guided review tabs. They are links because Plannotator's
+     annotate mode turns a click on anything else into an annotation. */
+  .tabs { display: flex; gap: 4px; max-width: 860px; margin: -24px auto 32px; border-bottom: 1px solid var(--border); }
+  .tabs a { padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  body[data-view="overview"] .tabs a[data-view="overview"],
+  body[data-view="guide"] .tabs a[data-view="guide"] { color: var(--fg); border-color: var(--accent); }
+  body[data-view="overview"] .guide, body[data-view="guide"] main { display: none; }
+
+  .guide { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .guide-contents { position: sticky; top: 16px; font-size: 14px; }
+  .guide-contents ol { margin: 0; padding-left: 20px; }
+  .guide-contents li { margin: 0 0 8px; }
+  .guide-contents a { color: var(--muted); text-decoration: none; }
+  .guide-contents a:hover { color: var(--fg); }
+  .guide-section { scroll-margin-top: 16px; }
+  .guide-overview { max-width: 80ch; }
+  .guide-file { margin: 24px 0; }
+  .guide-summary { margin: 0 0 8px; font-size: 14px; color: var(--muted); max-width: none; }
+  .guide-file diffs-container { display: block; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  @media (max-width: 900px) { .guide { grid-template-columns: minmax(0, 1fr); } .guide-contents { position: static; } }
+</style>
+</head>
+<body data-view="overview">
+<nav class="tabs"><a href="#overview" data-view="overview">Overview</a><a href="#guide" data-view="guide">Guided review</a></nav>
+<main id="overview">
+<!-- BODY: replace this comment with the explainer's fragment. -->
+</main>
+<div class="guide" id="guide">
+<!-- GUIDE -->
+</div>
+<script>
+  document.querySelector('.tabs').addEventListener('click', (event) => {
+    const tab = event.target.closest('a[data-view]');
+    if (!tab) return;
+    event.preventDefault();
+    document.body.dataset.view = tab.dataset.view;
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

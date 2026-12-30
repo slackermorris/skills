@@ -1,0 +1,8 @@
+{
+  "name": "code-reviewer-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@pierre/diffs": "1.5.2"
+  }
+}
