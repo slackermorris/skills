@@ -4,8 +4,7 @@ description: One sweep over all of my open GitHub PRs and GitLab MRs — restack
 argument-hint: '[--owner <org>] [--limit <n>] [--stale <days>] [--github-only|--gitlab-only] [--no-comments] [--dry-run]'
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Skill
 model: sonnet
-metadata:
-    last-used: "2026-10-27"
+disable-model-invocation: true
 ---
 
 ## Babysit PRs
