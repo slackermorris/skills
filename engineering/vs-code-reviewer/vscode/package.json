@@ -1,0 +1,204 @@
+{
+  "name": "code-review-guide",
+  "displayName": "Code Review Guide",
+  "description": "The code-reviewer skill's guided review and findings report, with diffs and GitLab or GitHub draft comments.",
+  "publisher": "jack-morris",
+  "version": "0.14.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onUri"
+  ],
+  "scripts": {
+    "install-extension": "bunx @vscode/vsce@3.9.2 package --no-dependencies --skip-license --allow-missing-repository -o code-review-guide.vsix && code --install-extension code-review-guide.vsix --force",
+    "test": "bun test diff.test.js staged.test.js && bun test/run.mjs",
+    "ensure-installed": "bun ensure-installed.mjs"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeReview.open",
+        "title": "Open Review…",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.showGuide",
+        "title": "Show Overview",
+        "category": "Code Review",
+        "icon": "$(book)"
+      },
+      {
+        "command": "codeReview.showReport",
+        "title": "Show Findings",
+        "category": "Code Review",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "codeReview.showTabs",
+        "title": "Show Review",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.close",
+        "title": "Close Review",
+        "category": "Code Review",
+        "icon": "$(close)"
+      },
+      {
+        "command": "codeReview.submitReview",
+        "title": "Submit Review",
+        "category": "Code Review",
+        "icon": "$(send)"
+      },
+      {
+        "command": "codeReview.openDiff",
+        "title": "Open Diff",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.addToReview",
+        "title": "Add to Review"
+      },
+      {
+        "command": "codeReview.deleteDraft",
+        "title": "Delete Draft",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codeReview.editDraft",
+        "title": "Edit Draft",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "codeReview.saveDraft",
+        "title": "Save"
+      },
+      {
+        "command": "codeReview.cancelDraftEdit",
+        "title": "Cancel"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeReview",
+          "title": "Code Review",
+          "icon": "media/review.svg"
+        }
+      ]
+    },
+    "views": {
+      "codeReview": [
+        {
+          "id": "codeReview.guide",
+          "name": "Guided Review"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codeReview.guide",
+        "contents": "No review is open.\n[Open Review…](command:codeReview.open)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codeReview.showGuide",
+          "when": "view == codeReview.guide",
+          "group": "navigation"
+        },
+        {
+          "command": "codeReview.showReport",
+          "when": "view == codeReview.guide && codeReview.hasReport",
+          "group": "navigation"
+        },
+        {
+          "command": "codeReview.submitReview",
+          "when": "view == codeReview.guide && codeReview.hasMergeRequest",
+          "group": "navigation"
+        },
+        {
+          "command": "codeReview.close",
+          "when": "view == codeReview.guide && codeReview.isOpen",
+          "group": "navigation"
+        }
+      ],
+      "comments/commentThread/context": [
+        {
+          "command": "codeReview.addToReview",
+          "when": "commentController == code-review",
+          "group": "inline"
+        }
+      ],
+      "comments/comment/title": [
+        {
+          "command": "codeReview.editDraft",
+          "when": "commentController == code-review && comment == draft",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeReview.deleteDraft",
+          "when": "commentController == code-review && comment == draft",
+          "group": "inline@2"
+        }
+      ],
+      "comments/comment/context": [
+        {
+          "command": "codeReview.cancelDraftEdit",
+          "when": "commentController == code-review && comment == editingDraft",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeReview.saveDraft",
+          "when": "commentController == code-review && comment == editingDraft",
+          "group": "inline@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeReview.close",
+          "when": "codeReview.isOpen"
+        },
+        {
+          "command": "codeReview.showReport",
+          "when": "codeReview.hasReport"
+        },
+        {
+          "command": "codeReview.submitReview",
+          "when": "codeReview.hasMergeRequest"
+        },
+        {
+          "command": "codeReview.openDiff",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.addToReview",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.deleteDraft",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.editDraft",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.saveDraft",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.cancelDraftEdit",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "2.5.2"
+  }
+}

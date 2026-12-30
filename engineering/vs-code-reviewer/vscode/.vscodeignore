@@ -1,0 +1,5 @@
+*.test.js
+*.vsix
+test/**
+node_modules/**
+bun.lock
