@@ -7,8 +7,6 @@ description: >
   about plans, specs, tickets or the conversation. Use this skill whenever you are about to
   write, change, refactor or implement code, or write code comments or docs, in any
   language. Also use it when reviewing code against these standards.
-metadata:
-  last-used: "2026-10-28"
 ---
 
 ## Coding Standards
@@ -35,6 +33,7 @@ The repo's own standards win. If the repo documents a rule (`CODING_STANDARDS.md
 - Before you write something new, find how nearby code does the same thing. Do it the same way: the same libraries, error handling, naming and file layout.
 - Do not bring in a new library or pattern when the repo has one that does the job.
 - If the existing pattern is wrong, follow it anyway and tell the user. Changing a pattern is a separate decision.
+- Before you say a convention exists, count its uses and the alternatives. One example is not a convention.
 
 #### Build only what is needed now
 
@@ -42,6 +41,25 @@ The repo's own standards win. If the repo documents a rule (`CODING_STANDARDS.md
 - Do not add a seam (an interface, an injected dependency, an adapter) unless something actually varies across it, such as a real second implementation or a test fake.
 - Do not handle cases that cannot happen. Handle the failures that can.
 - In tests, inline setup and assertion helpers into each test, even when several tests repeat them. A test should read top to bottom without jumping to a helper. Shared builders and mocks the repo already provides are fine.
+- Ship a function in the same change as its first production caller. A test is not a caller.
+
+#### Keep domain code free of its callers
+
+- A domain module holds two kinds of thing. **Facts** are lookups that return domain objects, such as the holder another holder was consolidated into. **Rules** are decisions about domain objects, such as whether a dividend predates a consolidation.
+- Write a rule as a pure predicate over objects already in memory, named for the rule: `dividend_predates_consolidation(corporate_action, source=holder)`. It is then tested without a database and reused by every caller that needs it.
+- What a caller does with facts and rules stays in the caller. A function that glues a lookup and a rule together for one caller is that caller's logic, so it belongs there, not in the domain module.
+- Test for a leak: describe the function without naming its caller. If you cannot, or if its name is the caller's name (`statement_holder`), it is the caller's code.
+
+#### One word per concept
+
+- Give each domain concept one word, and use that word in code, tests and docs. A synonym makes the reader ask whether the two things differ.
+- Name roles with nouns, and put the domain in the name: `find_consolidation_source_holder`, not `source_holder` (source of what?).
+- Directional words only work as fields on a subject. `holder.consolidated_from` reads well, because the holder is the subject. As a function, `consolidated_into(holder=x)` does not say which side `x` is. For functions and arguments, use role nouns: `find_consolidation_surviving_holder(source=x)`.
+
+#### Test each rule once
+
+- Test a rule at the lowest level that can see it: a predicate on plain objects, a query against the database. A higher-level test proves only what that level adds, such as a route checking before it reads.
+- Derive test data from the code that defines it. Compute a cut-off with the function that computes it, rather than hard-coding a date and a comment about the fixture.
 
 #### Keep the change small
 
@@ -84,8 +102,10 @@ Read your own diff and check:
 1. Is the code as easy to reason about and to change as before, or easier? If it is harder, simplify it before anything else.
 2. Is there anything here the task did not need? Remove it.
 3. Is there an abstraction with only one use? Inline it.
-4. Does any comment explain *what* instead of *why*? Fix the code or delete the comment.
-5. Does any comment, docstring or test name refer to a plan, a spec, an ID, the conversation or the history? Rewrite it so it stands alone, or delete it.
+4. Does a domain function know its caller, or glue a fact and a rule together for one caller? Move it to the caller.
+5. Does one concept have two names? Pick one.
+6. Does any comment explain *what* instead of *why*? Fix the code or delete the comment.
+7. Does any comment, docstring or test name refer to a plan, a spec, an ID, the conversation or the history? Rewrite it so it stands alone, or delete it.
 
 ### Examples
 
