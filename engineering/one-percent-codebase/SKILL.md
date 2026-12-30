@@ -2,8 +2,6 @@
 name: one-percent-codebase
 description: Make the current repo 1% better. Orchestrates parallel assessor sub-agents that each find their single highest-impact improvement, implement it, validate it, and open a focused PR with an HTML findings report. Maintains a committed ledger so progress compounds and issues are never re-proposed. Designed to run unattended on a daily schedule.
 disable-model-invocation: true
-metadata:
-  last-used: "YYYY-MM-DD"
 ---
 
 ## One Percent Codebase

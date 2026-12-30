@@ -1,46 +1,18 @@
 #!/usr/bin/env bash
-# update-last-used.sh — PostToolUse hook
-# Reads the tool event from stdin. If the tool was "Skill", updates
-# metadata.last-used in the skill's SKILL.md.
+# update-last-used.sh — PostToolUse hook, registered with matcher "Skill".
+# Records today's date against the invoked skill in a state file outside the
+# skills repo, so using a skill never edits a tracked SKILL.md.
 
 set -euo pipefail
 
-input=$(cat)
+state_file="$HOME/.local/state/skills/last-used.json"
 
-tool_name=$(echo "$input" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tool_name',''))" 2>/dev/null || true)
+skill_name=$(jq -r 'select(.tool_name == "Skill") | .tool_input.skill // empty')
+[ -n "$skill_name" ] || exit 0
 
-if [ "$tool_name" != "Skill" ]; then
-  exit 0
-fi
+mkdir -p "$(dirname "$state_file")"
+[ -s "$state_file" ] || echo '{}' > "$state_file"
 
-skill_name=$(echo "$input" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tool_input',{}).get('skill',''))" 2>/dev/null || true)
-
-if [ -z "$skill_name" ]; then
-  exit 0
-fi
-
-skills_dir="${SKILLS_DIR:-$HOME/.claude/skills}"
-skill_file="$skills_dir/$skill_name/SKILL.md"
-
-if [ ! -f "$skill_file" ]; then
-  exit 0
-fi
-
-today=$(date +%Y-%m-%d)
 tmp_file=$(mktemp)
-
-awk -v today="$today" '
-  /^metadata:/ { in_meta=1; print; next }
-  in_meta && /^[^ \t]/ { in_meta=0 }
-  in_meta && /last-used:/ {
-    line = $0
-    sub(/last-used:.*/, "last-used: \"" today "\"", line)
-    print line
-    next
-  }
-  { print }
-' "$skill_file" > "$tmp_file"
-
-mv "$tmp_file" "$skill_file"
-
-exit 0
+jq --arg skill "$skill_name" --arg today "$(date +%Y-%m-%d)" '.[$skill] = $today' "$state_file" > "$tmp_file"
+mv "$tmp_file" "$state_file"

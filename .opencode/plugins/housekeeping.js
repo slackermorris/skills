@@ -1,7 +1,7 @@
 // housekeeping.js — OpenCode plugin for skills housekeeping
 //
 // Handles two lifecycle events:
-//   tool.execute.after  → updates metadata.last-used in SKILL.md when a skill is invoked
+//   tool.execute.after  → records the skill's last-used date in ~/.local/state/skills/last-used.json
 //   session.idle        → warns about skills not used in over 14 days
 //
 // Install: copy to ~/.config/opencode/plugins/ (auto-discovered by OpenCode).
@@ -9,33 +9,29 @@
 //
 // See README for full installation instructions.
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "fs";
-import { join } from "path";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "fs";
+import { join, dirname } from "path";
 
 const THRESHOLD_DAYS = 14;
+
+// Shared with the Claude Code hooks. Kept outside the skills repo so using a
+// skill never edits a tracked SKILL.md.
+const STATE_FILE = join(process.env.HOME ?? "~", ".local", "state", "skills", "last-used.json");
 
 function getSkillsDir() {
   return process.env.SKILLS_DIR ?? join(process.env.HOME ?? "~", ".config", "opencode", "skills");
 }
 
-function getSkillFile(skillName) {
-  return join(getSkillsDir(), skillName, "SKILL.md");
+function readLastUsed() {
+  if (!existsSync(STATE_FILE)) return {};
+  return JSON.parse(readFileSync(STATE_FILE, "utf8"));
 }
 
-function extractLastUsed(content) {
-  const match = content.match(
-    /^---\s*\n.*?metadata:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]*last-used:\s*"?([^"\n]+)"?/ms
-  );
-  return match ? match[1].trim() : null;
-}
-
-function updateLastUsed(filePath, today) {
-  let content = readFileSync(filePath, "utf8");
-  content = content.replace(
-    /(metadata:\s*\n(?:[ \t]+[^\n]*\n)*?)([ \t]*last-used:\s*)"?[^"\n]+"?/,
-    (_, before, indent) => `${before}${indent}"${today}"`
-  );
-  writeFileSync(filePath, content, "utf8");
+function recordLastUsed(skillName, today) {
+  const lastUsed = readLastUsed();
+  lastUsed[skillName] = today;
+  mkdirSync(dirname(STATE_FILE), { recursive: true });
+  writeFileSync(STATE_FILE, JSON.stringify(lastUsed, null, 2), "utf8");
 }
 
 function todayISO() {
@@ -61,10 +57,10 @@ function checkStaleSkills() {
   const missing = [];
   const stale = [];
 
+  const lastUsedBySkill = readLastUsed();
+
   for (const skillName of getSkillNames()) {
-    const skillFile = getSkillFile(skillName);
-    const content = readFileSync(skillFile, "utf8");
-    const lastUsed = extractLastUsed(content);
+    const lastUsed = lastUsedBySkill[skillName];
 
     if (!lastUsed) {
       missing.push(skillName);
@@ -112,11 +108,8 @@ export const HousekeepingPlugin = async () => {
       const skillName = input.args?.name;
       if (!skillName) return;
 
-      const skillFile = getSkillFile(skillName);
-      if (!existsSync(skillFile)) return;
-
       try {
-        updateLastUsed(skillFile, todayISO());
+        recordLastUsed(skillName, todayISO());
       } catch {
         // Non-critical — silently skip
       }

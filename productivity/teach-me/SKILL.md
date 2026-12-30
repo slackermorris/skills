@@ -2,8 +2,6 @@
 name: teach-me
 description: Teach the user a topic in a single interactive HTML lesson served in their browser, where they can highlight any phrase and ask a follow-up that goes straight to Claude and is answered in the page margin — no copy-paste, no refresh — drawn from their curated resources, never from parametric guesses. Use whenever the user wants to learn or be taught something, says "/teach-me", "teach me X", "I want to learn Y", "explain Z so it sticks", "give me a lesson on V", or "help me understand W". Distinct from /tutor, which probes existing understanding rather than building it.
 disable-model-invocation: true
-metadata:
-  last-used: "2026-08-30"
 ---
 
 # Teach Me — One Lesson, Answers In the Margin

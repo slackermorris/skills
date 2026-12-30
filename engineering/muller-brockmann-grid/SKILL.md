@@ -15,8 +15,6 @@ description: >
   recurring failure modes: a grid overlay that looks "slapped on top" or
   misaligned, and large display type that looks off-grid even though its box is
   on-grid.
-metadata:
-  last-used: "2026-10-28"
 ---
 
 # Müller-Brockmann Grid Systems — real, visible, verified

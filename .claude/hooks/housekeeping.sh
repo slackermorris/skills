@@ -6,10 +6,12 @@
 set -euo pipefail
 
 SKILLS_DIR="${SKILLS_DIR:-$HOME/.claude/skills}"
+STATE_FILE="$HOME/.local/state/skills/last-used.json"
 
 if [ ! -d "$SKILLS_DIR" ]; then
   exit 0
 fi
+[ -s "$STATE_FILE" ] || STATE_FILE=/dev/null
 
 TODAY=$(date +%s)
 STALE_SKILLS=()
@@ -22,15 +24,7 @@ for skill_file in "$SKILLS_DIR"/*/SKILL.md; do
 
   skill_name=$(basename "$(dirname "$skill_file")")
 
-  # Extract last-used from metadata block using awk:
-  # Look for "metadata:" block then grab the "last-used:" value on the following lines.
-  last_used=$(awk '
-    /^metadata:/ { in_meta=1; next }
-    in_meta && /^[^ ]/ { in_meta=0 }
-    in_meta && /last-used:/ {
-      gsub(/.*last-used:[[:space:]]*"?/, ""); gsub(/".*/, ""); print; exit
-    }
-  ' "$skill_file")
+  last_used=$(jq -r --arg skill "$skill_name" '.[$skill] // empty' "$STATE_FILE" 2>/dev/null || true)
 
   if [ -z "$last_used" ]; then
     MISSING_DATE_SKILLS+=("$skill_name")

@@ -2,8 +2,6 @@
 name: to-tickets
 description: Break a spec, plan, or the current conversation into tracer-bullet tickets, each a short coding plan with its blocking edges, saved one file per ticket to ~/Desktop/agent-plans.
 disable-model-invocation: true
-metadata:
-  last-used: "YYYY-MM-DD"
 ---
 
 ## To Tickets

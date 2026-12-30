@@ -2,8 +2,6 @@
 name: synthesise
 description: Ingest unprocessed raw files and synthesise connections across the vault
 disable-model-invocation: true
-metadata:
-  last-used: ""
 ---
 
 ## Synthesise

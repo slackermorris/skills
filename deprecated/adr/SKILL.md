@@ -1,8 +1,6 @@
 ---
 name: adr
 description: Create, assess, and lazy-load Architecture Decision Records (ADRs) using the MADR format. Invoking /adr writes a new ADR and enforces quality via an assessor subagent loop before writing the file. Use /adr assess to evaluate a draft against the quality rubric, or /adr read [reference] to load a specific ADR into context on demand.
-metadata:
-  last-used: "YYYY-MM-DD"
 ---
 
 ## ADR

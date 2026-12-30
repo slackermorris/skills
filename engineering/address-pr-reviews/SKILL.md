@@ -4,8 +4,6 @@ description: Evaluate unresolved review threads on a GitHub PR or GitLab MR — 
 argument-hint: "[<pr-url>|<pr-number>] [--unattended] [--dry-run]"
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 model: sonnet
-metadata:
-  last-used: "2026-10-27"
 ---
 
 ## Address PR Reviews
