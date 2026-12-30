@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>The question</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: light-dark(#ffffff, #121212);
+        --area: light-dark(#f3f4f5, #202020);
+        --ink: light-dark(#191919, #efefef);
+        --soft: light-dark(#666666, #a6a6a6);
+        --line: light-dark(#d4d4d4, #474747);
+        --accent: light-dark(#1f6fcc, #6aabf1);
+        --on-accent: light-dark(#ffffff, #0b0b0b);
+        --other: light-dark(#b4530a, #f0a35e);
+        --bad: light-dark(#c02f30, #f08080);
+      }
+      body {
+        max-width: 760px;
+        margin: auto;
+        padding: 32px 24px 48px;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 28px;
+        font-size: 23px;
+        line-height: 1.25;
+      }
+      #answer {
+        margin: 26px 0 10px;
+        font-size: 21px;
+        line-height: 1.35;
+        font-weight: 650;
+      }
+      #evidence {
+        color: var(--soft);
+        font-size: 14px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        fill: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The question, in the user's words</h1>
+    <div id="picture"></div>
+    <p id="answer"></p>
+    <p id="evidence"></p>
+    <script type="application/json" id="recording">
+      null
+    </script>
+    <script type="module">
+      const recording = JSON.parse(document.getElementById('recording').textContent);
+    </script>
+  </body>
+</html>
