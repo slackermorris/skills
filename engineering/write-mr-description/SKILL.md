@@ -1,8 +1,6 @@
 ---
 name: write-mr-description
 description: Write a merge request or pull request description that leads with what the change unlocks and gives the reviewer real evidence it works, then guide the reviewer through the crucial or critical changes with inline comments on the diff that give the reasons. Use when the user wants an MR or PR description written or rewritten, or is about to open an MR or PR.
-metadata:
-  last-used: "2026-10-28"
 ---
 
 ## Write MR Description
@@ -17,6 +15,8 @@ Every description carries four qualities:
 - **Evidence** — the risk you tested for, and the check that proves it.
 - **Plain** — words you say out loud to a colleague, in ASD-STE100 Simplified Technical English.
 - **Short** — under 200 words. This is a hard limit, not a target.
+
+The description and every inline comment also get a McPhee revision pass before the user sees them. **Reference: McPhee revision** says how.
 
 Count every word of prose. Do not count the headings, or the contents of a code block or a table. A description that runs long does not hold more information. It holds the same information in words the reviewer skips.
 
@@ -165,6 +165,7 @@ Do not comment on renames, moved code, formatting, or a line whose docstring alr
 - Give the reason, then the alternative you set aside, then what breaks without it. Two or three short paragraphs at most. A short list or a small table is fine.
 - Take every reason from the sources you found in step 1. Name the source when it helps: a ticket, a plan section, a SPEC rule. Never invent a reason. If a reason is a guess, leave the comment out, or ask the user.
 - Use the plain-language rules in **Reference: Plain language**. The 200-word limit is for the description only. It does not apply to inline comments.
+- Revise each comment with the McPhee pass in **Reference: McPhee revision**. Then run the self-lint in **Reference: Plain language** over it again.
 - Say when a decision is still open, and who decides it.
 
 **Anchor each comment on an added line** of the final diff. A comment on an added line is the most reliable. Read the line numbers from the new file, and confirm that each one is added: `git diff -M BASE...HEAD -- <path> | grep -n '^+'`. For a renamed file, also record the old path.
@@ -190,9 +191,11 @@ The title names the outcome in a few words, in Title Case.
 
 **Done when** the title starts with a verb or a capability, follows the case rules, and is 4 to 12 words.
 
-#### 7. Make it plain and short
+#### 7. Revise, then make it plain and short
 
-Run the seven-point self-lint in **Reference: Plain language** over the draft. Fix every hit.
+First revise the draft with the McPhee pass in **Reference: McPhee revision**.
+
+Then run the seven-point self-lint in **Reference: Plain language** over the draft. Fix every hit.
 
 Then count the words. Write the draft to a file and count it, rather than guessing:
 
@@ -209,7 +212,7 @@ If the count is 200 or more, cut. Cut in this order:
 
 Never cut the risk, the check, or the gap to reach the limit. If the evidence alone runs past 200 words, the MR is too large. Tell the user to split it.
 
-**Done when** the self-lint finds nothing and the count is under 200.
+**Done when** the McPhee pass is done, the self-lint finds nothing, and the count is under 200.
 
 #### 8. Show it, then offer to apply
 
@@ -223,6 +226,8 @@ Read `git remote get-url origin` to pick the tool:
 | `github.com` | `gh pr view --json number` | `gh pr edit <n> --body-file FILE` | `gh pr create --body-file FILE` |
 
 Write the description to a file in the scratchpad directory first. The markdown then survives the shell.
+
+If the repo's `CLAUDE.md`, `AGENTS.md` or `CONTRIBUTING.md` says how to open an MR or set its description, do it that way instead of using this table. For example, a repo may say to create the MR with push options and set the description through `glab api`.
 
 Ask the user before you run the update or the create command. The whole team sees the result. Ask once, for the description and the inline comments together. If the user approves, post the comments in step 9 without asking again. If the user asked you to open or update the MR without a review, do both without asking.
 
@@ -324,6 +329,20 @@ gh api repos/<owner>/<repo>/pulls/<n>/reviews --input review.json
 **Done when** every comment shows on its line in the diff view, and you reported the count and the MR link to the user.
 
 ---
+
+## Reference: McPhee revision
+
+The `mcphee-rise` skill revises writing with John McPhee's "Draft No. 4" principles: box the weak words, work from the dictionary and not the thesaurus, no indirection, exactness at small scale, write for the ear, and a structure that builds. Use it on the description and on each inline comment.
+
+The skill sets `disable-model-invocation`, so the Skill tool cannot load it. Read its file instead: `~/.claude/skills/mcphee-rise/SKILL.md`. If the file is not there, look for `productivity/mcphee-rise/SKILL.md` in the skills repo. If you cannot find it, tell the user and continue without the pass.
+
+Follow its **Principles** and its steps 1 to 6. Do not do its step 7 or step 8. Do not copy the text to the clipboard, and do not show its Before/After/Why table. The user sees the result in step 8 of this skill.
+
+The rules of this skill come first:
+
+- Where McPhee and **Reference: Plain language** disagree, the plain-language rules win. For example, "write for the ear" can vary sentence length, but no sentence goes over 25 words.
+- The revision must not add words that take the description to 200 or more.
+- The revision must not change a fact, a reason, the risk, the check, or the gap. McPhee's principle 9 says the same: improve the writing, not the claims.
 
 ## Reference: Plain language
 
